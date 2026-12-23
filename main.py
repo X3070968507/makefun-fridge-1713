@@ -4,7 +4,7 @@
 import os
 from pathlib import Path
 
-LINE = "At 2 AM? You ate tomorrow's snacks yesterday; I'm the glowing witness."
+LINE = "At 2 AM? You ate tomorrow's snacks yesterday; I'm merely the glowing witness."
 MAX_WORDS = 14
 MAX_CHARS = 100
 
@@ -13,8 +13,10 @@ def validate(line: str) -> str:
     """Return the line only if it fits the one-line entry limits."""
     if not line or line.strip() != line:
         raise ValueError("entry must be non-empty without outer whitespace")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
+    if any(ord(char) < 32 or ord(char) == 127 for char in line):
+        raise ValueError("entry must be a single line without control characters")
+    if "  " in line:
+        raise ValueError("entry must use single spaces between words")
     if len(line.split()) > MAX_WORDS:
         raise ValueError("entry must be under 15 words")
     if len(line) > MAX_CHARS:
@@ -42,7 +44,9 @@ def main() -> None:
     destination = output_path()
     if destination is not None:
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(line + "\n", encoding="utf-8")
+        temporary = destination.with_suffix(".tmp")
+        temporary.write_text(line + "\n", encoding="utf-8")
+        temporary.replace(destination)
     print(line)
 
 
