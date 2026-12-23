@@ -4,7 +4,7 @@
 import os
 from pathlib import Path
 
-LINE = "You ate tomorrow's snacks yesterday; I am only the glowing witness."
+LINE = "At 2 AM? You ate tomorrow's snacks yesterday; I'm the glowing witness."
 MAX_WORDS = 14
 MAX_CHARS = 100
 
@@ -19,6 +19,10 @@ def validate(line: str) -> str:
         raise ValueError("entry must be under 15 words")
     if len(line) > MAX_CHARS:
         raise ValueError("entry must be at most 100 characters")
+    if line[-1] not in ".!?":
+        raise ValueError("entry must end with sentence punctuation")
+    if not line.isascii():
+        raise ValueError("entry must be plain ASCII text")
     return line
 
 
